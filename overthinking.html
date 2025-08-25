@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Focus Mode Dashboard</title>
+  <style>
+    body { font-family: Arial; background: #883c7b; padding: 20px; }
+    .block { background: white; padding: 15px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 0 5px #ccc; }
+    button { padding: 10px 15px; background: #13b405; color: white; border: none; border-radius: 5px; }
+    
+.universal-btn {
+  background: linear-gradient(135deg, #4e54c8, #8f94fb);
+  color: #fff;
+  padding: 12px 28px;
+  border: none;
+  border-radius: 50px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.universal-btn::before {
+  content: "";
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: rgba(255,255,255,0.2);
+  transform: skewX(-45deg);
+  transition: left 0.5s ease;
+}
+
+.universal-btn:hover::before {
+  left: 100%;
+}
+
+.universal-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.3);
+  background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+.universal-btn:active {
+  transform: scale(0.97);
+}
+
+
+.beauty-textarea {
+  width: 100%;
+  max-width: 600px;
+  height: 150px;
+  padding: 16px 20px;
+  font-size: 16px;
+  font-family: 'Segoe UI', sans-serif;
+  color: #333;
+  background: #f9f9ff;
+  border: 2px solid #dcdcf7;
+  border-radius: 12px;
+  box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+  resize: vertical;
+}
+
+.beauty-textarea::placeholder {
+  color: #999;
+  font-style: italic;
+}
+
+.beauty-textarea:focus {
+  outline: none;
+  border-color: #6c63ff;
+  box-shadow: 0 0 12px rgba(108, 99, 255, 0.4);
+  background: #ffffff;
+}
+
+  
+  </style>
+</head>
+<body>
+
+  <div class="block">
+    <h3>🧠 What are you overthinking?</h3>
+    <textarea class="beauty-textarea" id="thought" rows="3" style="width:100%"></textarea>
+  </div>
+  <!-- Inside Thought Logger block -->
+<button class="universal-btn" onclick="saveThought()">Save Thought</button> <br>
+<br>
+
+  <div class="block">
+    <h3>⏱ Set a 10-min Action Timer</h3>
+    <button class="universal-btn" onclick="startTimer()">Start Timer</button>
+    <p id="timerDisplay"></p>
+  </div>
+
+  <div class="block">
+    <h3>✅ What action did you take?</h3>
+    <input type="text" id="action" style="width:100%" />
+    <br> <br>
+
+    <label for="tag">Tag:</label>
+<select id="tag">
+  <option value="urgent">🔥 Urgent</option>
+  <option value="calm">🌿 Calm</option>
+  <option value="creative">🎨 Creative</option>
+  <option value="blocked">🧱 Blocked</option>
+</select>
+ <br>
+ <br>
+
+    <button class="universal-btn" onclick="logAction()">Log Action</button>
+    <ul id="actionList"></ul>
+  </div>
+
+  <div class="block">
+    <h3>💡 Reframe Suggestion</h3>
+    <p id="reframe">"Done is better than perfect."</p>
+    <button class="universal-btn" onclick="newReframe()">New Reframe</button>
+  </div>
+<br>
+<br>
+  <h3>💬 Aapka sujhav humein bataye:</h3>
+<textarea class="beauty-textarea" id="suggestionBox" rows="5" placeholder="Yahan likhiye ki aap kya aur dekhna chahenge..."></textarea>
+<br>
+<button class="universal-btn" onclick="saveSuggestion()">Submit</button>
+
+<div id="confirmation" style="color: rgb(2, 3, 2); margin-top: 10px;"></div>
+
+
+  <script>
+  let timer;
+
+  window.onload = function() {
+    loadLogs();
+  };
+
+  function startTimer() {
+    let time = 600;
+    timer = setInterval(() => {
+      let min = Math.floor(time / 60);
+      let sec = time % 60;
+      document.getElementById("timerDisplay").innerText = `${min}:${sec < 10 ? '0' : ''}${sec}`;
+      if (--time < 0) clearInterval(timer);
+    }, 1000);
+  }
+
+  function logAction() {
+  let action = document.getElementById("action").value;
+  let tag = document.getElementById("tag").value;
+  if (action) {
+    const timestamp = getTimestamp();
+    const entry = {
+      text: action,
+      tag: tag,
+      time: timestamp
+    };
+    saveToLocalStorage("actions", entry);
+    appendToList("actionList", entry);
+    document.getElementById("action").value = "";
+  }
+}
+
+function appendToList(listId, entry) {
+  const tagColors = {
+    urgent: "#ff4d4d",
+    calm: "#4caf50",
+    creative: "#ff9800",
+    blocked: "#607d8b"
+  };
+
+  let li = document.createElement("li");
+  li.innerHTML = `<strong style="color:${tagColors[entry.tag]};">${entry.time} — [${entry.tag.toUpperCase()}]</strong>: ${entry.text}`;
+  document.getElementById(listId).appendChild(li);
+}
+
+
+  function saveThought() {
+    let thought = document.getElementById("thought").value;
+    if (thought) {
+      const timestamp = getTimestamp();
+      const entry = `${timestamp} — ${thought}`;
+      saveToLocalStorage("thoughts", entry);
+      alert("Thought saved!");
+    }
+  }
+
+  function getTimestamp() {
+    const now = new Date();
+    return now.toLocaleString("en-IN", {
+      weekday: "short",
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true
+    });
+  }
+
+  function saveToLocalStorage(key, value) {
+    let existing = JSON.parse(localStorage.getItem(key)) || [];
+    existing.push(value);
+    localStorage.setItem(key, JSON.stringify(existing));
+  }
+
+  function loadLogs() {
+    let actions = JSON.parse(localStorage.getItem("actions")) || [];
+    actions.forEach(action => appendToList("actionList", action));
+  }
+
+  
+
+  function clearLogs() {
+    localStorage.removeItem("actions");
+    localStorage.removeItem("thoughts");
+    document.getElementById("actionList").innerHTML = "";
+    alert("Logs cleared!");
+  }
+
+  function newReframe() {
+    const reframes = [
+      "Progress beats perfection.",
+      "You’re building momentum.",
+      "Small steps lead to big wins.",
+      "Your brain is trying to help — guide it."
+    ];
+    const pick = reframes[Math.floor(Math.random() * reframes.length)];
+    document.getElementById("reframe").innerText = `"${pick}"`;
+  }
+  function saveToLocalStorage(key, value) {
+  let existing = JSON.parse(localStorage.getItem(key)) || [];
+  existing.push(value);
+  localStorage.setItem(key, JSON.stringify(existing));
+}
+
+function loadLogs() {
+  let actions = JSON.parse(localStorage.getItem("actions")) || [];
+  actions.forEach(entry => appendToList("actionList", entry));
+}
+
+function saveSuggestion() {
+  const suggestion = document.getElementById("suggestionBox").value;
+  if (suggestion.trim() !== "") {
+    let allSuggestions = JSON.parse(localStorage.getItem("userSuggestions")) || [];
+    allSuggestions.push({ text: suggestion, time: new Date().toLocaleString() });
+    localStorage.setItem("userSuggestions", JSON.stringify(allSuggestions));
+    document.getElementById("confirmation").innerText = "✅ Sujhav submit ho gaya! Dhanyavaad.";
+    document.getElementById("suggestionBox").value = "";
+  } else {
+    document.getElementById("confirmation").innerText = "⚠️ Kripya kuch likhiye.";
+  }
+}
+
+</script>
+
+<!-- At the bottom of the page -->
+<button class="universal-btn" onclick="clearLogs()">🗑 Clear All Logs</button>
+
+</script>
+
+</body>
+</html>
